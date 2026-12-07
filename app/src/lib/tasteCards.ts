@@ -86,6 +86,13 @@ const CHIP_TRIVIA: Record<string, string[]> = {
   ciencia: ['ciencia', 'biologia', 'naturaleza'],
   libros: ['literatura'],
   anime: ['gaming'],
+  festivales: ['musica', 'eurovision'],
+  cocinar: ['comida'],
+  naturaleza: ['naturaleza', 'biologia'],
+  arte: ['arte'],
+  tecnologia: ['tecnologia', 'ciencia', 'matematicas'],
+  psicologia: ['psicologia'],
+  nostalgia: ['nostalgia'],
 };
 
 const chipWord = (key: string) =>
@@ -248,6 +255,97 @@ export const CHIP_GAMES: Record<string, ChipGame> = {
     team: [
       'Tabla periódica en cadena: alternando {E} y {R}, decid elementos químicos sin repetir. El equipo que se atasque 5 segundos bebe 2.',
       'Explícalo como a un niño: {R} eligen algo (el arcoíris, la gravedad, el wifi) y {E} lo explican en 20 segundos. Si la mesa no lo entiende, {E} beben 2.',
+    ],
+  },
+  redes: {
+    thing: 'un influencer',
+    team: [
+      'Trend en directo: {E} hacen un baile o trend de TikTok y {R} tienen que copiarlo. La mesa decide quién lo ha hecho mejor; el otro equipo bebe 2.',
+      'Influencers en cadena: alternando {E} y {R}, decid influencers o youtubers sin repetir. El equipo que se atasque 5 segundos bebe 2.',
+    ],
+  },
+  realities: {
+    thing: 'un reality o concursante',
+    team: [
+      'Realities en cadena: alternando {E} y {R}, decid realities o concursantes famosos sin repetir. El equipo que se atasque 5 segundos bebe 2.',
+      'Gala de expulsión: cada equipo nomina a alguien del otro y defiende en 20 segundos por qué debería irse. La mesa decide; el equipo del expulsado bebe 2.',
+    ],
+  },
+  motor: {
+    thing: 'una marca de coches',
+    team: [
+      'Marcas de coches en cadena: alternando {E} y {R}, decid marcas de coches o motos sin repetir. El equipo que se atasque 5 segundos bebe 2.',
+      'Gran premio: cada equipo imita la salida de una carrera con ruidos incluidos. La mesa decide la más realista; el otro equipo bebe 2.',
+    ],
+  },
+  baile: {
+    thing: 'un estilo de baile',
+    team: [
+      'Batalla de baile: una persona de {E} contra una de {R}, 15 segundos cada una. La mesa decide; el equipo que pierda bebe 2.',
+      'Coreografía exprés: cada equipo tiene 30 segundos para preparar 4 pasos juntos y bailarlos a la vez. La más descoordinada bebe 2.',
+    ],
+  },
+  festivales: {
+    thing: 'un festival o artista de festival',
+    team: [
+      'Cartel soñado: cada equipo monta en 30 segundos el cartel de su festival con 3 artistas. La mesa elige al que iría; el otro equipo bebe 2.',
+      'Festivales en cadena: alternando {E} y {R}, decid festivales de música sin repetir. El equipo que se atasque 5 segundos bebe 2.',
+    ],
+  },
+  cocinar: {
+    thing: 'un ingrediente',
+    team: [
+      'Chef sin cocina: {R} dicen 3 ingredientes y {E} tienen 20 segundos para inventar y vender un plato con ellos. Si la mesa no se lo comería, {E} beben 2.',
+      'Ingredientes en cadena: alternando {E} y {R}, decid ingredientes de la paella (o de lo que diga la mesa) sin repetir. El equipo que se atasque bebe 2.',
+    ],
+  },
+  naturaleza: {
+    thing: 'un animal salvaje',
+    team: [
+      'Sonidos del bosque: {E} imitan un animal salvaje y {R} adivinan. 3 por equipo; el que acierte menos bebe 2.',
+      'Árboles y plantas en cadena: alternando {E} y {R}, decid árboles o plantas sin repetir. El equipo que se atasque 5 segundos bebe 2.',
+    ],
+  },
+  arte: {
+    thing: 'un pintor o artista',
+    team: [
+      'Dibujo a ciegas: alguien de {E} dibuja con los ojos cerrados lo que digan {R} y su equipo tiene 30 segundos para adivinarlo. Luego al revés; el que no acierte bebe 2.',
+      'Cuadro viviente: cada equipo posa como un cuadro famoso y el otro tiene que adivinarlo. El que no acierte bebe 2.',
+    ],
+  },
+  juegosmesa: {
+    thing: 'un juego de mesa',
+    team: [
+      'Juegos de mesa en cadena: alternando {E} y {R}, decid juegos de mesa o de cartas sin repetir. El equipo que se atasque 5 segundos bebe 2.',
+      'Pictionary de bar: alguien de {E} dibuja en el móvil una palabra que elijan {R}; su equipo tiene 30 segundos. Luego al revés; el que no acierte bebe 2.',
+    ],
+  },
+  tecnologia: {
+    thing: 'una app o marca tecnológica',
+    team: [
+      'Apps en cadena: alternando {E} y {R}, decid apps del móvil sin repetir. El equipo que se atasque 5 segundos bebe 2.',
+      'Tiempo de pantalla: cada equipo suma las horas de pantalla de hoy de su gente. El equipo con más horas bebe 2.',
+    ],
+  },
+  horoscopo: {
+    thing: 'un signo del zodiaco',
+    team: [
+      'Adivina el signo: {E} intentan adivinar el signo de cada persona de {R}, y luego al revés. El equipo que acierte menos bebe 2.',
+      'Signos en cadena: alternando {E} y {R}, decid signos del zodiaco y un famoso de ese signo. El equipo que se atasque bebe 2.',
+    ],
+  },
+  psicologia: {
+    thing: 'una emoción o rasgo de personalidad',
+    team: [
+      'Red flags: alternando {E} y {R}, decid red flags en una cita sin repetir. El equipo que se atasque 5 segundos bebe 2.',
+      'Diagnóstico: cada equipo describe en 20 segundos la personalidad de alguien del otro. Si esa persona dice que no ha acertado nada, el equipo que describía bebe 2.',
+    ],
+  },
+  nostalgia: {
+    thing: 'una serie o dibujo de los 2000',
+    team: [
+      'Sintonías: {E} tararean la sintonía de una serie o dibujo antiguo y {R} adivinan. 3 por equipo; el que acierte menos bebe 2.',
+      'Cosas de los 2000 en cadena: alternando {E} y {R}, decid cosas de los 2000 (juguetes, móviles, programas…) sin repetir. El equipo que se atasque bebe 2.',
     ],
   },
 };

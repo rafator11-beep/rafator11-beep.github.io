@@ -21,6 +21,19 @@ export const TASTE_CHIPS = [
   { key: 'fiesta', label: '🪩 Salir de fiesta', emoji: '🪩' },
   { key: 'historia', label: '🏛️ Historia', emoji: '🏛️' },
   { key: 'ciencia', label: '🔬 Ciencia', emoji: '🔬' },
+  { key: 'redes', label: '📱 Redes/TikTok', emoji: '📱' },
+  { key: 'realities', label: '🏝️ Realities', emoji: '🏝️' },
+  { key: 'motor', label: '🏎️ Motor', emoji: '🏎️' },
+  { key: 'baile', label: '💃 Bailar', emoji: '💃' },
+  { key: 'festivales', label: '🎪 Festivales', emoji: '🎪' },
+  { key: 'cocinar', label: '👨‍🍳 Cocinar', emoji: '👨‍🍳' },
+  { key: 'naturaleza', label: '🌲 Naturaleza', emoji: '🌲' },
+  { key: 'arte', label: '🎨 Arte', emoji: '🎨' },
+  { key: 'juegosmesa', label: '🎲 Juegos de mesa', emoji: '🎲' },
+  { key: 'tecnologia', label: '💻 Tecnología', emoji: '💻' },
+  { key: 'horoscopo', label: '🔮 Horóscopo', emoji: '🔮' },
+  { key: 'psicologia', label: '🧠 Psicología', emoji: '🧠' },
+  { key: 'nostalgia', label: '📼 Los 2000', emoji: '📼' },
 ] as const;
 
 // "¿Eres más de…?": dos opciones por pregunta. Con las respuestas el mazo
@@ -37,6 +50,10 @@ export const PROFILE_PAIRS = [
   { key: 'mensajes', a: { label: '🎙️ Audios', word: 'de mandar audios' }, b: { label: '⌨️ Escribir', word: 'de escribir' } },
   { key: 'dinero', a: { label: '💰 Ahorrar', word: 'ahorrador/a' }, b: { label: '💸 Gastar', word: 'derrochador/a' } },
   { key: 'puntual', a: { label: '⏰ Puntual', word: 'puntual' }, b: { label: '🐢 Tarde', word: 'de llegar tarde' } },
+  { key: 'cebolla', a: { label: '🧅 Con cebolla', word: 'de tortilla con cebolla' }, b: { label: '🥚 Sin cebolla', word: 'de tortilla sin cebolla' } },
+  { key: 'movil', a: { label: '🍎 iPhone', word: 'de iPhone' }, b: { label: '🤖 Android', word: 'de Android' } },
+  { key: 'bebida', a: { label: '🍺 Cerveza', word: 'de cerveza' }, b: { label: '🍷 Vino', word: 'de vino' } },
+  { key: 'estilo', a: { label: '🔥 Reggaetón', word: 'de reggaetón' }, b: { label: '🎸 Rock', word: 'de rock' } },
 ] as const;
 
 export type ProfileAnswers = Partial<Record<(typeof PROFILE_PAIRS)[number]['key'], 'a' | 'b'>>;
@@ -123,5 +140,70 @@ export const TASTE_CARD_TEMPLATES: Record<string, string[]> = {
   cotilleo: [
     "🎯 GUSTOS: {taste_player}, cuenta el último cotilleo que te has enterado y que no sea sobre nadie de esta mesa. Si no tienes ninguno, bebes 2.",
     "🎯 GUSTOS: Votación: ¿quién se entera antes de todo, {taste_player} o el grupo entero junto? Si gana {taste_player}, reparte 2. Si gana el grupo, {taste_player} bebe 2.",
+  ],
+  redes: [
+    "🎯 GUSTOS: {taste_player}, haz ahora mismo el baile o el trend de TikTok que mejor te sepas. Si la mesa no lo reconoce, bebes 2.",
+    "🎯 GUSTOS: {taste_player}, enseña tu último vídeo guardado o reenviado. Si te niegas, bebes 3.",
+    "🎯 GUSTOS: {taste_player}, di 3 influencers en 10 segundos. Por cada uno que falte, bebes 1.",
+  ],
+  realities: [
+    "🎯 GUSTOS: {taste_player}, ¿a quién de la mesa meterías en un reality y en cuál? Explícalo; si la mesa no está de acuerdo, bebes 2.",
+    "🎯 GUSTOS: {taste_player}, haz de presentador/a de reality y anuncia la expulsión de alguien de la mesa con todo el drama. Si la mesa no aplaude, bebes 2.",
+    "🎯 GUSTOS: {taste_player}, di 3 realities de la tele en 10 segundos. Por cada uno que falte, bebes 1.",
+  ],
+  motor: [
+    "🎯 GUSTOS: {taste_player}, di 5 marcas de coches en 10 segundos. Por cada una que falte, bebes 1.",
+    "🎯 GUSTOS: {taste_player}, imita el ruido de un coche de carreras arrancando. La mesa puntúa del 1 al 10; si baja de 6, bebes 2.",
+    "🎯 GUSTOS: {taste_player}, di 3 pilotos de Fórmula 1 o MotoGP en 10 segundos. Si te atascas, bebes 2.",
+  ],
+  baile: [
+    "🎯 GUSTOS: {taste_player}, 15 segundos bailando sin música en medio de la mesa. Si alguien se ríe, reparte 2; si no, bebes 1.",
+    "🎯 GUSTOS: {taste_player}, enseña un paso de baile a la persona de tu derecha. Si no le sale, bebéis los dos.",
+    "🎯 GUSTOS: {taste_player}, baila como bailaría cada persona de la mesa (5 segundos por persona). La mesa decide si se ha clavado alguna; si no, bebes 2.",
+  ],
+  festivales: [
+    "🎯 GUSTOS: {taste_player}, cuenta tu peor momento en un festival en 20 segundos. Si la mesa no se lo cree, bebes 2.",
+    "🎯 GUSTOS: {taste_player}, di 3 festivales de España en 10 segundos. Por cada uno que falte, bebes 1.",
+    "🎯 GUSTOS: {taste_player}, monta el cartel de tu festival soñado con 3 artistas. Si alguien de la mesa no conoce a ninguno, bebes 2.",
+  ],
+  cocinar: [
+    "🎯 GUSTOS: {taste_player}, explica en 20 segundos tu receta estrella como si fuera un programa de cocina. Si la mesa no lo compraría, bebes 2.",
+    "🎯 GUSTOS: {taste_player}, la mesa te dice 3 ingredientes al azar y tienes 10 segundos para inventar un plato con ellos. Si no convence, bebes 2.",
+    "🎯 GUSTOS: {taste_player}, ¿qué es lo peor que has cocinado nunca? Cuéntalo o bebe 2.",
+  ],
+  naturaleza: [
+    "🎯 GUSTOS: {taste_player}, di 5 árboles o plantas en 10 segundos. Por cada uno que falte, bebes 1.",
+    "🎯 GUSTOS: {taste_player}, imita el sonido de 3 animales del bosque. La mesa tiene que adivinarlos; por cada fallo, bebes 1.",
+    "🎯 GUSTOS: {taste_player}, cuenta tu mejor ruta o excursión en 20 segundos. Si la mesa se aburre, bebes 2.",
+  ],
+  arte: [
+    "🎯 GUSTOS: {taste_player}, dibuja a alguien de la mesa en 20 segundos (en el móvil o en una servilleta). Si no adivinan quién es, bebes 2.",
+    "🎯 GUSTOS: {taste_player}, di 4 pintores en 10 segundos. Por cada uno que falte, bebes 1.",
+    "🎯 GUSTOS: {taste_player}, posa como un cuadro famoso. Si la mesa adivina cuál, repartes 2; si no, bebes 2.",
+  ],
+  juegosmesa: [
+    "🎯 GUSTOS: {taste_player}, explica las reglas de tu juego de mesa favorito en 20 segundos. Si la mesa no lo entiende, bebes 2.",
+    "🎯 GUSTOS: {taste_player}, ¿a quién de la mesa nunca dejarías ser la banca en un juego de mesa? Esa persona bebe 1 y puede vengarse mandándote beber 1.",
+    "🎯 GUSTOS: {taste_player}, di 5 juegos de mesa en 10 segundos. Por cada uno que falte, bebes 1.",
+  ],
+  tecnologia: [
+    "🎯 GUSTOS: {taste_player}, explica qué es la inteligencia artificial en 15 segundos a alguien que no sabe nada. Si la mesa no lo entiende, bebes 2.",
+    "🎯 GUSTOS: {taste_player}, ¿cuántas horas de pantalla llevas hoy? Enséñalo. Si pasa de 5 horas, bebes 2.",
+    "🎯 GUSTOS: {taste_player}, di 4 marcas de móviles en 10 segundos. Por cada una que falte, bebes 1.",
+  ],
+  horoscopo: [
+    "🎯 GUSTOS: {taste_player}, adivina el signo del zodiaco de la persona de tu izquierda. Si fallas, bebes 2; si aciertas, repartes 2.",
+    "🎯 GUSTOS: {taste_player}, haz el horóscopo de esta noche para cada persona de la mesa en una frase. La predicción más loca hace beber 1 a su protagonista.",
+    "🎯 GUSTOS: {taste_player}, di los 12 signos del zodiaco en 15 segundos. Si te falta alguno, bebes 2.",
+  ],
+  psicologia: [
+    "🎯 GUSTOS: {taste_player}, analiza en 15 segundos a la persona de tu derecha como si fuera tu paciente. Si esa persona dice que has acertado, reparte 2; si no, bebes 2.",
+    "🎯 GUSTOS: {taste_player}, ¿quién de la mesa es más red flag? Explícalo en 10 segundos; esa persona bebe 1.",
+    "🎯 GUSTOS: {taste_player}, define a cada persona de la mesa con una palabra. Quien no esté de acuerdo con la suya bebe 1.",
+  ],
+  nostalgia: [
+    "🎯 GUSTOS: {taste_player}, canta la sintonía de una serie o dibujo de los 2000. Si la mesa no la reconoce, bebes 2.",
+    "🎯 GUSTOS: {taste_player}, di 3 cosas que tenías de pequeño que ya no existen. Si te atascas, bebes 2.",
+    "🎯 GUSTOS: {taste_player}, ¿cuál era tu nick de Messenger o tu primera foto de perfil? Descríbelo o bebe 3.",
   ],
 };

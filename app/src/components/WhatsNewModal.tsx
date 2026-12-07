@@ -11,7 +11,7 @@ const updates = [
     color: 'from-teal-950/60 to-slate-950/60 border-teal-500/30',
     label: 'NUEVO · 5.5',
     title: 'Cartas según vuestros gustos 💫',
-    desc: 'Rellenad "Gustos" en la sala previa (16 temas y "¿Eres más de…?") y el megamix os junta: equipos por gustos, choques 1 contra 1, tribus playa contra montaña, almas gemelas, polos opuestos, ¿quién dijo…?, ¡en pie! y preguntas de vuestro terreno.',
+    desc: 'Rellenad "Gustos" en la sala previa (29 temas y 14 "¿Eres más de…?") y el megamix os junta: equipos por gustos, choques 1 contra 1, tribus playa contra montaña, almas gemelas, polos opuestos, ¿quién dijo…?, ¡en pie! y preguntas de vuestro terreno.',
   },
   {
     icon: <Star className="w-5 h-5 text-amber-400" />,
