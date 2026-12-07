@@ -140,6 +140,10 @@ import {
 import { MEGAMIX_EXTRA_GENERAL, MEGAMIX_EXTRA_INDIVIDUAL } from '@/data/megamixCore';
 import { MEGAMIX_CEREBRO_GENERAL, MEGAMIX_CEREBRO_INDIVIDUAL } from '@/data/megamixCerebro';
 import { MEGAMIX_2026_GENERAL, MEGAMIX_2026_INDIVIDUAL } from '@/data/megamix2026';
+import { MEGAMIX_CEREBRO2_GENERAL, MEGAMIX_CEREBRO2_INDIVIDUAL } from '@/data/megamixCerebro2';
+import { MEGAMIX_VARIADO_GRUPO } from '@/data/megamixVariadoGrupo';
+import { MEGAMIX_VARIADO_TURNO } from '@/data/megamixVariadoTurno';
+import { MEGAMIX_VARIADO_ESPANA } from '@/data/megamixVariadoEspana';
 import {
   getMegamixPhase,
   getMegamixMystery,
@@ -369,12 +373,17 @@ export const useGameContent = (
             ...MEGAMIX_EXTRA_GENERAL,
             ...MEGAMIX_CEREBRO_GENERAL,
             ...MEGAMIX_2026_GENERAL,
+            ...MEGAMIX_CEREBRO2_GENERAL,
+            ...MEGAMIX_VARIADO_GRUPO,
+            ...MEGAMIX_VARIADO_ESPANA,
           },
           extraIndividual: {
             torneoRetos: moreTorneoRetos,
             ...MEGAMIX_EXTRA_INDIVIDUAL,
             ...MEGAMIX_CEREBRO_INDIVIDUAL,
             ...MEGAMIX_2026_INDIVIDUAL,
+            ...MEGAMIX_CEREBRO2_INDIVIDUAL,
+            ...MEGAMIX_VARIADO_TURNO,
           },
           exclude: isDownvoted(mode),
           seen: loadSeenCards(mode),

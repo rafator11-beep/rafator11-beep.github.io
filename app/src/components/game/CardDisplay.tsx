@@ -95,6 +95,7 @@ export function sanitizeCardText(text: string): string {
     clean = clean.replace(/^🗳️\s*/i, '');
     clean = clean.replace(/^🇪🇸\s*/i, '');
     clean = clean.replace(/^🛌\s*/i, '');
+    clean = clean.replace(/^(🎄|📼|💀)\s*/u, '');
     clean = clean.replace(/^🔤\s*/i, '');
     clean = clean.replace(/^🍺\s*/i, '');
     clean = clean.replace(/^🍻\s*/i, '');
@@ -142,7 +143,7 @@ export function processDrinkingMultiplier(text: string, round: number = 1): Reac
 }
 
 // ── CARD TYPE DETECTION ───────────────────────────────────────────────────────
-export type CardKind = 'yo_nunca' | 'reto' | 'votacion' | 'grupal' | 'picante' | 'norma' | 'duelo' | 'espana' | 'categorias' | 'verdad_o_bebe' | 'cadena' | 'trivia_express' | 'mimica' | 'cerebro' | 'cerebro_grupo' | 'generic';
+export type CardKind = 'yo_nunca' | 'reto' | 'votacion' | 'grupal' | 'picante' | 'norma' | 'duelo' | 'espana' | 'categorias' | 'verdad_o_bebe' | 'cadena' | 'trivia_express' | 'mimica' | 'cerebro' | 'cerebro_grupo' | 'navidad' | 'nostalgia' | 'humor_negro' | 'generic';
 
 // Extrae la palabra/concepto real de una carta de mímica ("🎭 MÍMICA: X — Sin
 // hablar...") para poder mandarla en privado solo a quien actúa. Si no hace
@@ -169,6 +170,9 @@ export function detectCardKind(content: string): CardKind {
     const c = content.toLowerCase();
     if (c.startsWith('🧠')) return 'cerebro';
     if (c.startsWith('🧩')) return 'cerebro_grupo';
+    if (c.startsWith('🎄')) return 'navidad';
+    if (c.startsWith('📼')) return 'nostalgia';
+    if (c.startsWith('💀') && !/votad|votación|más votado|yo nunca/.test(c)) return 'humor_negro';
     if (c.includes('yo nunca') || c.startsWith('🙈')) return 'yo_nunca';
     if (c.startsWith('🙌') || c.includes('todos a la vez')) return 'grupal';
     if (c.startsWith('🎤') || c.includes('verdad o bebe')) return 'verdad_o_bebe';
@@ -205,6 +209,9 @@ const KIND_CONFIG: Record<CardKind, {
     mimica:         { bg: 'from-fuchsia-900 via-purple-950 to-slate-950', accent: '#d946ef', emoji: '🎭', label: 'MÍMICA',        textDark: false, showDrinkButtons: false },
     cerebro:        { bg: 'from-sky-800 via-indigo-950 to-slate-950',    accent: '#38bdf8', emoji: '🧠', label: '¿TE LA SABES?', textDark: false, showDrinkButtons: true },
     cerebro_grupo:  { bg: 'from-lime-800 via-emerald-950 to-slate-950',  accent: '#a3e635', emoji: '🧩', label: 'TODA LA MESA',  textDark: false, showDrinkButtons: false },
+    navidad:        { bg: 'from-red-800 via-emerald-950 to-slate-950',   accent: '#ef4444', emoji: '🎄', label: 'NAVIDAD',       textDark: false, showDrinkButtons: false },
+    nostalgia:      { bg: 'from-orange-800 via-fuchsia-950 to-slate-950', accent: '#fb923c', emoji: '📼', label: 'NOSTALGIA',     textDark: false, showDrinkButtons: false },
+    humor_negro:    { bg: 'from-zinc-800 via-neutral-950 to-black',      accent: '#a1a1aa', emoji: '💀', label: 'HUMOR NEGRO',   textDark: false, showDrinkButtons: false },
     generic:        { bg: 'from-indigo-900 via-purple-950 to-slate-950',  accent: '#6366f1', emoji: '🎲', label: 'MEGAMIX',       textDark: false, showDrinkButtons: false },
 };
 

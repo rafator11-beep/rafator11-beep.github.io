@@ -5,6 +5,13 @@
 // más a menudo. 1.0 es la referencia "normal".
 //
 // Tipos GENERAL (participa toda la mesa, no avanza el turno del jugador):
+// Las cartas de Navidad salen sobre todo del 1 de diciembre al 6 de enero;
+// el resto del año, casi nunca (no apetece hablar de turrón en agosto).
+function isChristmasSeason(d = new Date()): boolean {
+  const m = d.getMonth();
+  return m === 11 || (m === 0 && d.getDate() <= 6);
+}
+
 export const GENERAL_TYPE_WEIGHTS: Record<string, number> = {
   yoNunca: 1.15,
   picante: 1.35,
@@ -40,6 +47,24 @@ export const GENERAL_TYPE_WEIGHTS: Record<string, number> = {
   megamix2026YoNunca: 1.4,
   megamix2026Votaciones: 1.3,
   megamix2026HumorNegro: 1.6,
+  // Tanda variada Invierno 2026 (megamixVariadoGrupo / megamixVariadoEspana).
+  variadoYoNunca: 1.3,
+  variadoVotaciones: 1.2,
+  variadoTodos: 1.2,
+  variadoAnecdotas: 0.9,
+  variadoNavidad: isChristmasSeason() ? 1.6 : 0.1,
+  variadoEspana: 1.0,
+  variadoNostalgia: 1.1,
+  variadoPicante: 1.1,
+  variadoHumorNegro: 1.6,
+  variadoFiesta: 1.2,
+  // Juegos de cabeza, segunda tanda (megamixCerebro2): emojis, ¿de dónde es?…
+  cerebro2QuienEsMayor: 0.8,
+  cerebro2VerdadOBulo: 1.0,
+  cerebro2MasCerca: 0.9,
+  cerebro2Ordenad: 0.8,
+  cerebro2Emojis: 1.2,
+  cerebro2DeDonde: 0.9,
   // customPartyRetos ("Si has..., bebe"): pocas cartas, peso bajo para no repetirlas.
   customRetos: 0.05,
 };
@@ -61,7 +86,7 @@ export const INDIVIDUAL_TYPE_WEIGHTS: Record<string, number> = {
   megamixDuelos: 1.0,
   megamixRetosDia: 1.2,
   megamixVerdadesPicantes: 0.8,
-  megamixHumorNegroTurno: 1.2,
+  megamixHumorNegroTurno: 1.6,
   // Pool extra que useGameContent inyecta (antes iba suelto al final del mazo
   // y solo aparecía gracias al shuffle global). Peso ≈ su cuota original.
   torneoRetos: 0.25,
@@ -71,7 +96,17 @@ export const INDIVIDUAL_TYPE_WEIGHTS: Record<string, number> = {
   cerebroEresMayor: 1.2,
   // Invierno 2026 · retos de actualidad.
   megamix2026Retos: 1.3,
-  megamix2026HumorNegroTurno: 1.2,
+  megamix2026HumorNegroTurno: 1.6,
+  // Tanda variada Invierno 2026 (megamixVariadoTurno).
+  variadoRetos: 1.4,
+  variadoVerdades: 1.2,
+  variadoDuelos: 1.0,
+  // Juegos de cabeza, segunda tanda (megamixCerebro2).
+  cerebro2MasOMenos: 0.7,
+  cerebro2QueFueAntes: 0.7,
+  cerebro2EresMayor: 0.6,
+  cerebro2Completa: 0.7,
+  cerebro2QuienLoDijo: 0.6,
 };
 
 // Ventana de variedad: un tipo no vuelve a salir hasta que hayan salido otros
@@ -150,6 +185,21 @@ export const TYPE_INTENSITY: Record<string, Intensity> = {
   megamix2026YoNunca: 'suave',
   // individuales
   megamix2026HumorNegro: 'media',
+  variadoPicante: 'fuerte',
+  variadoHumorNegro: 'media',
+  variadoNostalgia: 'suave',
+  variadoEspana: 'suave',
+  cerebro2QuienEsMayor: 'media',
+  cerebro2VerdadOBulo: 'media',
+  cerebro2MasCerca: 'media',
+  cerebro2Ordenad: 'media',
+  cerebro2Emojis: 'media',
+  cerebro2DeDonde: 'media',
+  cerebro2MasOMenos: 'media',
+  cerebro2QueFueAntes: 'media',
+  cerebro2EresMayor: 'media',
+  cerebro2Completa: 'media',
+  cerebro2QuienLoDijo: 'media',
   megamix2026HumorNegroTurno: 'media',
   cerebroMasOMenos: 'media',
   cerebroQueFueAntes: 'media',

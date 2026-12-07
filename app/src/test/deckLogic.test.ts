@@ -2,6 +2,10 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MEGAMIX_CEREBRO_GENERAL, MEGAMIX_CEREBRO_INDIVIDUAL } from '@/data/megamixCerebro';
 import { MEGAMIX_2026_GENERAL, MEGAMIX_2026_INDIVIDUAL } from '@/data/megamix2026';
 import { splitCardAnswer } from '@/utils/cardAnswer';
+import { MEGAMIX_CEREBRO2_GENERAL, MEGAMIX_CEREBRO2_INDIVIDUAL } from '@/data/megamixCerebro2';
+import { MEGAMIX_VARIADO_GRUPO } from '@/data/megamixVariadoGrupo';
+import { MEGAMIX_VARIADO_TURNO } from '@/data/megamixVariadoTurno';
+import { MEGAMIX_VARIADO_ESPANA } from '@/data/megamixVariadoEspana';
 import { renderHook, waitFor } from '@testing-library/react';
 import {
   capDrinking,
@@ -452,6 +456,21 @@ describe('Megamix experience', () => {
       expect(GENERAL_TYPE_WEIGHTS[key], key).toBeGreaterThan(0);
     for (const key of [...Object.keys(MEGAMIX_CEREBRO_INDIVIDUAL), ...Object.keys(MEGAMIX_2026_INDIVIDUAL)])
       expect(INDIVIDUAL_TYPE_WEIGHTS[key], key).toBeGreaterThan(0);
+  });
+
+  it('la tanda variada cae en su lado, tiene peso y las de cabeza llevan respuesta', () => {
+    const general = { ...MEGAMIX_CEREBRO2_GENERAL, ...MEGAMIX_VARIADO_GRUPO, ...MEGAMIX_VARIADO_ESPANA };
+    const individual = { ...MEGAMIX_CEREBRO2_INDIVIDUAL, ...MEGAMIX_VARIADO_TURNO };
+    for (const [key, cards] of Object.entries(general)) {
+      expect(cards.filter(isIndividualCard), key).toEqual([]);
+      expect(GENERAL_TYPE_WEIGHTS[key], key).toBeGreaterThan(0);
+    }
+    for (const [key, cards] of Object.entries(individual)) {
+      expect(cards.filter((c) => !isIndividualCard(c)), key).toEqual([]);
+      expect(INDIVIDUAL_TYPE_WEIGHTS[key], key).toBeGreaterThan(0);
+    }
+    for (const cards of [...Object.values(MEGAMIX_CEREBRO2_GENERAL), ...Object.values(MEGAMIX_CEREBRO2_INDIVIDUAL)])
+      expect(cards.filter((c) => !splitCardAnswer(c).answer)).toEqual([]);
   });
 
   it('las preguntas de trivia ya no enseñan la respuesta a la vista', () => {
