@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { GameMode, Player } from '@/types/game';
 import { TASTE_CARD_TEMPLATES } from '@/data/tasteQuestionsContent';
-import { buildProfileCards, buildTerrainCards, type StoredTaste } from '@/lib/tasteCards';
+import { buildGroupCards, buildProfileCards, buildTerrainCards, type StoredTaste } from '@/lib/tasteCards';
 import { fetchThemeCards } from '@/services/customThemeService';
 import {
   normasRonda,
@@ -194,6 +194,8 @@ function buildTasteCards(players: Player[]): string[] {
     const cards: string[] = [];
     // Lo que contestaron en "¿Eres más de…?" y su "terreno" de cultura.
     cards.push(...buildProfileCards(players, stored));
+    // Minijuegos que juntan a la gente según lo que contestó (equipos, tribus…).
+    cards.push(...buildGroupCards(players, stored));
     cards.push(
       ...buildTerrainCards(players, stored, cultureQuestions as any[], footballQuestions as any[])
     );

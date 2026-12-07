@@ -143,7 +143,7 @@ export function processDrinkingMultiplier(text: string, round: number = 1): Reac
 }
 
 // ── CARD TYPE DETECTION ───────────────────────────────────────────────────────
-export type CardKind = 'yo_nunca' | 'reto' | 'votacion' | 'grupal' | 'picante' | 'norma' | 'duelo' | 'espana' | 'categorias' | 'verdad_o_bebe' | 'cadena' | 'trivia_express' | 'mimica' | 'cerebro' | 'cerebro_grupo' | 'navidad' | 'nostalgia' | 'humor_negro' | 'generic';
+export type CardKind = 'yo_nunca' | 'reto' | 'votacion' | 'grupal' | 'picante' | 'norma' | 'duelo' | 'espana' | 'categorias' | 'verdad_o_bebe' | 'cadena' | 'trivia_express' | 'mimica' | 'cerebro' | 'cerebro_grupo' | 'navidad' | 'nostalgia' | 'humor_negro' | 'gustos' | 'generic';
 
 // Extrae la palabra/concepto real de una carta de mímica ("🎭 MÍMICA: X — Sin
 // hablar...") para poder mandarla en privado solo a quien actúa. Si no hace
@@ -166,8 +166,12 @@ export function maskMimicaCard(content: string, actorName?: string): string {
 // suyo (flujo tipo Kahoot) en vez de leerse en voz alta / actuarse por un jugador.
 export const INTERACTIVE_CARD_KINDS: CardKind[] = ['votacion', 'trivia_express'];
 
+// Cartas hechas con lo que cada uno contestó en Gustos (lib/tasteCards.ts).
+const GUSTOS_PREFIX = /^(🕵️|🧭|🤝|🥊|💞|🧲|📊|🙋|🏕️)/u;
+
 export function detectCardKind(content: string): CardKind {
     const c = content.toLowerCase();
+    if (GUSTOS_PREFIX.test(content)) return 'gustos';
     if (c.startsWith('🧠')) return 'cerebro';
     if (c.startsWith('🧩')) return 'cerebro_grupo';
     if (c.startsWith('🎄')) return 'navidad';
@@ -211,6 +215,7 @@ const KIND_CONFIG: Record<CardKind, {
     cerebro_grupo:  { bg: 'from-lime-800 via-emerald-950 to-slate-950',  accent: '#a3e635', emoji: '🧩', label: 'TODA LA MESA',  textDark: false, showDrinkButtons: false },
     navidad:        { bg: 'from-red-800 via-emerald-950 to-slate-950',   accent: '#ef4444', emoji: '🎄', label: 'NAVIDAD',       textDark: false, showDrinkButtons: false },
     nostalgia:      { bg: 'from-orange-800 via-fuchsia-950 to-slate-950', accent: '#fb923c', emoji: '📼', label: 'NOSTALGIA',     textDark: false, showDrinkButtons: false },
+    gustos:         { bg: 'from-teal-700 via-fuchsia-950 to-slate-950',  accent: '#2dd4bf', emoji: '💫', label: 'VUESTROS GUSTOS', textDark: false, showDrinkButtons: false },
     humor_negro:    { bg: 'from-zinc-800 via-neutral-950 to-black',      accent: '#a1a1aa', emoji: '💀', label: 'HUMOR NEGRO',   textDark: false, showDrinkButtons: false },
     generic:        { bg: 'from-indigo-900 via-purple-950 to-slate-950',  accent: '#6366f1', emoji: '🎲', label: 'MEGAMIX',       textDark: false, showDrinkButtons: false },
 };

@@ -529,3 +529,48 @@ describe('cartas personales a partir de Gustos', () => {
     expect(cards.filter(isIndividualCard)).toEqual([]);
   });
 });
+
+// ─── Minijuegos que juntan a la gente por gustos ────────────────────────────
+import { buildGroupCards, CHIP_GAMES } from '@/lib/tasteCards';
+import { TASTE_CHIPS } from '@/data/tasteQuestionsContent';
+import { detectCardKind } from '@/components/game/CardDisplay';
+
+describe('minijuegos por gustos', () => {
+  const players = [
+    { id: '1', name: 'Ana' },
+    { id: '2', name: 'Luis' },
+    { id: '3', name: 'Marta' },
+    { id: '4', name: 'Pepe' },
+  ];
+  const stored = {
+    '1': { chips: ['musica', 'series'], perfil: { sitio: 'a' as const, animal: 'a' as const, sabor: 'a' as const } },
+    '2': { chips: ['musica', 'series'], perfil: { sitio: 'a' as const, animal: 'a' as const, sabor: 'a' as const } },
+    '3': { chips: ['futbol'], perfil: { sitio: 'b' as const, animal: 'b' as const, sabor: 'b' as const } },
+    '4': { chips: ['cine'], perfil: { sitio: 'a' as const, animal: 'b' as const } },
+  };
+
+  it('todos los gustos tienen minijuego', () => {
+    for (const c of TASTE_CHIPS) expect(CHIP_GAMES[c.key], c.key).toBeTruthy();
+  });
+
+  it('junta equipos, choques, almas gemelas, polos opuestos, cuántos, en pie y tribus', () => {
+    const cards = buildGroupCards(players, stored);
+    const has = (p: string) => cards.filter((c) => c.startsWith(p));
+    expect(has('🤝').some((c) => c.includes('Ana y Luis') && c.includes('Marta y Pepe'))).toBe(true);
+    expect(has('🥊').length).toBeGreaterThan(0);
+    expect(has('💞').every((c) => c.includes('Ana y Luis'))).toBe(true);
+    expect(has('💞').length).toBeGreaterThan(0);
+    expect(has('🧲').length).toBe(1);
+    expect(has('📊').every((c) => splitCardAnswer(c).answer)).toBe(true);
+    expect(has('🙋').every((c) => splitCardAnswer(c).answer)).toBe(true);
+    expect(has('🏕️').length).toBeGreaterThan(0);
+    expect(cards.join(' ')).not.toMatch(/\{[ER]\}/);
+    // Juega toda la mesa y se pintan como cartas de gustos.
+    expect(cards.filter(isIndividualCard)).toEqual([]);
+    expect(cards.every((c) => detectCardKind(c) === 'gustos')).toBe(true);
+  });
+
+  it('sin gustos no sale nada', () => {
+    expect(buildGroupCards(players, {})).toEqual([]);
+  });
+});

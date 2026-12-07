@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Sparkles, Zap, Flame, Brain, Trophy, Star, Eye } from 'lucide-react';
+import { X, Sparkles, Zap, Flame, Brain, Trophy, Star, Eye, Users } from 'lucide-react';
 
-const CURRENT_VERSION = '5.4';
+const CURRENT_VERSION = '5.5';
 const STORAGE_KEY = 'beep_version_seen';
 
 const updates = [
+  {
+    icon: <Users className="w-5 h-5 text-teal-400" />,
+    color: 'from-teal-950/60 to-slate-950/60 border-teal-500/30',
+    label: 'NUEVO · 5.5',
+    title: 'Cartas según vuestros gustos 💫',
+    desc: 'Rellenad "Gustos" en la sala previa (16 temas y "¿Eres más de…?") y el megamix os junta: equipos por gustos, choques 1 contra 1, tribus playa contra montaña, almas gemelas, polos opuestos, ¿quién dijo…?, ¡en pie! y preguntas de vuestro terreno.',
+  },
   {
     icon: <Star className="w-5 h-5 text-amber-400" />,
     color: 'from-amber-950/60 to-slate-950/60 border-amber-500/30',
@@ -88,7 +95,7 @@ export function WhatsNewModal() {
                 <span className="text-[10px] font-black text-violet-400 uppercase tracking-[0.3em]">BEEP v{CURRENT_VERSION} · INVIERNO 2026</span>
               </div>
               <h2 className="text-2xl font-black text-white tracking-tight">¿Qué hay de nuevo?</h2>
-              <p className="text-white/40 text-xs mt-0.5">Más de 1.000 cartas nuevas, juegos de cabeza y un inicio más limpio</p>
+              <p className="text-white/40 text-xs mt-0.5">Cartas hechas con vuestros gustos y más de 1.000 cartas nuevas</p>
             </div>
 
             {/* Updates list */}
