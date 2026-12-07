@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { GameMode, Player } from '@/types/game';
 import { TASTE_CARD_TEMPLATES } from '@/data/tasteQuestionsContent';
+import { buildProfileCards, buildTerrainCards, type StoredTaste } from '@/lib/tasteCards';
 import { fetchThemeCards } from '@/services/customThemeService';
 import {
   normasRonda,
@@ -189,8 +190,13 @@ function buildTasteCards(players: Player[]): string[] {
   try {
     const raw = localStorage.getItem('fiesta_player_tastes');
     if (!raw) return [];
-    const stored: Record<string, { chips?: string[]; free?: string }> = JSON.parse(raw);
+    const stored: Record<string, StoredTaste> = JSON.parse(raw);
     const cards: string[] = [];
+    // Lo que contestaron en "¿Eres más de…?" y su "terreno" de cultura.
+    cards.push(...buildProfileCards(players, stored));
+    cards.push(
+      ...buildTerrainCards(players, stored, cultureQuestions as any[], footballQuestions as any[])
+    );
     for (const p of players) {
       const taste = stored[p.id];
       if (!taste || !Array.isArray(taste.chips)) continue;
@@ -227,9 +233,13 @@ export function interleaveTasteCards(deck: string[], tasteCards: string[]): stri
   if (tasteCards.length === 0) return deck;
   const shuffledTastes = shuffleArray(tasteCards);
   const out = [...deck];
-  const GAP = 16;
+  // Primera vuelta: una cada 8 cartas (≈ una por ronda con 4 jugadores), cada
+  // carta una sola vez. Después solo vuelven a salir muy espaciadas, para que
+  // en una misma partida no se repita ninguna.
+  const GAP = 8;
+  const LATER_GAP = Math.max(GAP, Math.ceil(120 / shuffledTastes.length));
   let tPtr = 0;
-  for (let target = GAP; target < out.length; target += GAP) {
+  for (let target = GAP; target < out.length; target += tPtr < shuffledTastes.length ? GAP : LATER_GAP) {
     const taste = shuffledTastes[tPtr % shuffledTastes.length];
     const individual = isIndividualCard(taste);
     for (let j = target; j < out.length && j < target + GAP; j++) {

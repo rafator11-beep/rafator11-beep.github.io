@@ -24,7 +24,7 @@ import { useRanking } from '@/hooks/useRanking';
 import { ChatComponent } from '@/components/multiplayer/ChatComponent';
 import { supabase } from '@/integrations/supabase/client';
 import AddPlayerModal from '@/components/AddPlayerModal';
-import { TASTE_CHIPS } from '@/data/tasteQuestionsContent';
+import { TASTE_CHIPS, PROFILE_PAIRS, type ProfileAnswers } from '@/data/tasteQuestionsContent';
 import { copyInviteLink } from '@/utils/clipboard';
 import { Heart } from 'lucide-react';
 import { WaitingRoomQRPanel } from '@/components/game/SpectatorView';
@@ -59,7 +59,7 @@ export function PlayerSetup({ onStart, onBack, isTeamMode: forceTeamMode, isMult
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
   const [partyTheme, setPartyTheme] = useState(() => localStorage.getItem('fiesta_party_theme') || '');
   const [showTastes, setShowTastes] = useState(false);
-  const [playerTastes, setPlayerTastes] = useState<Record<string, { chips: string[]; free: string }>>(() => {
+  const [playerTastes, setPlayerTastes] = useState<Record<string, { chips: string[]; free: string; perfil?: ProfileAnswers }>>(() => {
     try {
       const raw = localStorage.getItem('fiesta_player_tastes');
       return raw ? JSON.parse(raw) : {};
@@ -75,6 +75,19 @@ export function PlayerSetup({ onStart, onBack, isTeamMode: forceTeamMode, isMult
         ? current.chips.filter(c => c !== chipKey)
         : [...current.chips, chipKey];
       const updated = { ...prev, [playerId]: { ...current, chips: nextChips } };
+      try { localStorage.setItem('fiesta_player_tastes', JSON.stringify(updated)); } catch { /* ignore */ }
+      return updated;
+    });
+  };
+
+  // "¿Eres más de…?": pulsar la opción ya elegida la quita.
+  const setProfileAnswer = (playerId: string, pairKey: keyof ProfileAnswers, side: 'a' | 'b') => {
+    setPlayerTastes(prev => {
+      const current = prev[playerId] || { chips: [], free: '' };
+      const perfil = { ...(current.perfil || {}) };
+      if (perfil[pairKey] === side) delete perfil[pairKey];
+      else perfil[pairKey] = side;
+      const updated = { ...prev, [playerId]: { ...current, perfil } };
       try { localStorage.setItem('fiesta_player_tastes', JSON.stringify(updated)); } catch { /* ignore */ }
       return updated;
     });
@@ -577,9 +590,9 @@ export function PlayerSetup({ onStart, onBack, isTeamMode: forceTeamMode, isMult
                 {showTastes && (
                   <>
                     <p className="text-[11px] text-muted-foreground text-left mt-2 mb-3">
-                      Marca lo que le gusta a cada jugador. De vez en cuando saldrá una carta sobre ello en la que participa todo el grupo. Si no rellenas nada, se juega igual.
+                      Marca lo que le gusta a cada jugador y cómo es. Con eso salen cartas solo para vosotros: adivinar quién dijo qué, bandos y preguntas de su terreno. Cuanto más rellenéis, más personal la partida. Si no rellenas nada, se juega igual.
                     </p>
-                    <div className="space-y-3 max-h-[260px] overflow-y-auto pr-1 slim-scroll">
+                    <div className="space-y-3 max-h-[420px] overflow-y-auto pr-1 slim-scroll">
                       {players.map(p => {
                         const current = playerTastes[p.id] || { chips: [], free: '' };
                         return (
@@ -599,6 +612,28 @@ export function PlayerSetup({ onStart, onBack, isTeamMode: forceTeamMode, isMult
                                   >
                                     {chip.label}
                                   </button>
+                                );
+                              })}
+                            </div>
+                            <span className="mt-1 text-[9px] font-black uppercase tracking-widest text-white/40">¿Eres más de…?</span>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              {PROFILE_PAIRS.map(pair => {
+                                const chosen = current.perfil?.[pair.key];
+                                return (
+                                  <div key={pair.key} className="flex overflow-hidden rounded-full border border-white/10">
+                                    {(['a', 'b'] as const).map(side => (
+                                      <button
+                                        key={side}
+                                        onClick={() => setProfileAnswer(p.id, pair.key, side)}
+                                        className={`flex-1 px-1.5 py-1.5 text-[10px] font-bold transition-colors ${chosen === side
+                                          ? 'bg-amber-500/25 text-amber-200'
+                                          : 'bg-white/5 text-white/45 hover:bg-white/10'
+                                          }`}
+                                      >
+                                        {pair[side].label}
+                                      </button>
+                                    ))}
+                                  </div>
                                 );
                               })}
                             </div>

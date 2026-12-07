@@ -308,11 +308,16 @@ describe('interleaveTasteCards', () => {
     expect(interleaveTasteCards(deck, [])).toBe(deck);
   });
 
-  it('mete una carta de gustos cada 16 sin cambiar el tamaño del mazo', () => {
-    const out = interleaveTasteCards(deck, ['gusto']);
-    expect(out).toHaveLength(48);
-    expect(out[16]).toBe('gusto');
-    expect(out[32]).toBe('gusto');
+  it('mete cada carta de gustos una vez cada 8 y no la repite enseguida', () => {
+    const big = Array.from({ length: 200 }, (_, i) => `c${i}`);
+    const out = interleaveTasteCards(big, ['g1', 'g2', 'g3']);
+    expect(out).toHaveLength(200);
+    expect(out.filter((c) => c.startsWith('g')).slice(0, 3).sort()).toEqual(['g1', 'g2', 'g3']);
+    expect([out[8], out[16], out[24]].every((c) => c.startsWith('g'))).toBe(true);
+    // La cuarta (repetida) ya no sale a las 8 siguientes, sino mucho después.
+    expect(out[32].startsWith('g')).toBe(false);
+    const firstRepeat = out.findIndex((c, i) => i > 24 && c.startsWith('g'));
+    expect(firstRepeat).toBeGreaterThanOrEqual(24 + 40);
   });
 
   it('no rompe la alternancia individual / general ni pisa eventos', () => {
@@ -320,7 +325,7 @@ describe('interleaveTasteCards', () => {
     const tastes = ['🎯 GUSTOS: reto para Ana', '🙌 GUSTOS: todos señalan a Ana'];
     const out = interleaveTasteCards(structured, tastes);
     expect(out).toHaveLength(structured.length);
-    expect(out.filter((c) => tastes.includes(c)).length).toBeGreaterThan(15);
+    expect(out.filter((c) => tastes.includes(c)).length).toBeGreaterThan(5);
     out.forEach((card, i) => {
       if (isIndividualCard(structured[i]) !== isIndividualCard(card)) {
         throw new Error(`hueco ${i} cambió de lado: ${structured[i]} → ${card}`);
@@ -486,5 +491,41 @@ describe('Megamix experience', () => {
   it('las cartas españolas están en el lado correcto (general / individual)', () => {
     expect(MEGAMIX_SPAIN_GENERAL.filter(isIndividualCard)).toEqual([]);
     expect(MEGAMIX_SPAIN_INDIVIDUAL.filter((c) => !isIndividualCard(c))).toEqual([]);
+  });
+});
+
+// ─── Cartas de gustos: ¿quién dijo…?, bandos y terreno ──────────────────────
+import { buildProfileCards, buildTerrainCards } from '@/lib/tasteCards';
+
+describe('cartas personales a partir de Gustos', () => {
+  const players = [
+    { id: '1', name: 'Ana' },
+    { id: '2', name: 'Luis' },
+    { id: '3', name: 'Marta' },
+  ];
+  const stored = {
+    '1': { chips: ['historia'], perfil: { sitio: 'b' as const, animal: 'a' as const } },
+    '2': { chips: ['futbol'], perfil: { sitio: 'a' as const, animal: 'a' as const } },
+    '3': { perfil: { sitio: 'a' as const } },
+  };
+
+  it('monta ¿quién dijo…? con el nombre oculto y bandos solo si hay dos lados', () => {
+    const cards = buildProfileCards(players, stored);
+    const quien = cards.filter((c) => c.startsWith('🕵️'));
+    const bandos = cards.filter((c) => c.startsWith('🧭'));
+    expect(quien.some((c) => splitCardAnswer(c).answer === 'Ana' && !splitCardAnswer(c).question.includes('Ana'))).toBe(true);
+    expect(bandos).toHaveLength(1); // playa/montaña; perro no tiene a nadie enfrente
+    expect(bandos[0]).toContain('Luis y Marta');
+    expect(cards.filter(isIndividualCard)).toEqual([]);
+  });
+
+  it('el terreno pregunta del tema que le gusta y esconde la respuesta', () => {
+    const culture = [{ question: '¿Año de la Constitución?', options: ['1975', '1978', '1982', '1992'], correctIndex: 1, category: 'historia' }];
+    const football = [{ question: '¿Quién ganó el Mundial 2010?', options: ['España', 'Holanda'], correctIndex: 0, category: 'x' }];
+    const cards = buildTerrainCards(players, stored, culture, football);
+    expect(cards).toHaveLength(2);
+    expect(cards.find((c) => c.includes('ANA'))!.endsWith('🔒 1978')).toBe(true);
+    expect(cards.find((c) => c.includes('LUIS'))!.endsWith('🔒 España')).toBe(true);
+    expect(cards.filter(isIndividualCard)).toEqual([]);
   });
 });
