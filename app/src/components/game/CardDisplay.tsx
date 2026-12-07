@@ -10,6 +10,7 @@ import {
 } from '@/services/geminiClient';
 import { CountdownRing } from './CountdownRing';
 import { extractTimeLimitSeconds } from '@/utils/timeLimit';
+import { splitCardAnswer } from '@/utils/cardAnswer';
 
 // ── TTS ───────────────────────────────────────────────────────────────────────
 function useTTS(text: string) {
@@ -141,7 +142,7 @@ export function processDrinkingMultiplier(text: string, round: number = 1): Reac
 }
 
 // ── CARD TYPE DETECTION ───────────────────────────────────────────────────────
-export type CardKind = 'yo_nunca' | 'reto' | 'votacion' | 'grupal' | 'picante' | 'norma' | 'duelo' | 'espana' | 'categorias' | 'verdad_o_bebe' | 'cadena' | 'trivia_express' | 'mimica' | 'generic';
+export type CardKind = 'yo_nunca' | 'reto' | 'votacion' | 'grupal' | 'picante' | 'norma' | 'duelo' | 'espana' | 'categorias' | 'verdad_o_bebe' | 'cadena' | 'trivia_express' | 'mimica' | 'cerebro' | 'cerebro_grupo' | 'generic';
 
 // Extrae la palabra/concepto real de una carta de mímica ("🎭 MÍMICA: X — Sin
 // hablar...") para poder mandarla en privado solo a quien actúa. Si no hace
@@ -166,6 +167,8 @@ export const INTERACTIVE_CARD_KINDS: CardKind[] = ['votacion', 'trivia_express']
 
 export function detectCardKind(content: string): CardKind {
     const c = content.toLowerCase();
+    if (c.startsWith('🧠')) return 'cerebro';
+    if (c.startsWith('🧩')) return 'cerebro_grupo';
     if (c.includes('yo nunca') || c.startsWith('🙈')) return 'yo_nunca';
     if (c.startsWith('🙌') || c.includes('todos a la vez')) return 'grupal';
     if (c.startsWith('🎤') || c.includes('verdad o bebe')) return 'verdad_o_bebe';
@@ -200,6 +203,8 @@ const KIND_CONFIG: Record<CardKind, {
     espana:         { bg: 'from-red-800 via-yellow-900 to-slate-950',     accent: '#ef4444', emoji: '🇪🇸', label: 'ESPAÑA',       textDark: false, showDrinkButtons: true },
     categorias:     { bg: 'from-cyan-800 via-blue-900 to-slate-950',      accent: '#06b6d4', emoji: '🔤', label: 'CATEGORÍAS',    textDark: false, showDrinkButtons: false },
     mimica:         { bg: 'from-fuchsia-900 via-purple-950 to-slate-950', accent: '#d946ef', emoji: '🎭', label: 'MÍMICA',        textDark: false, showDrinkButtons: false },
+    cerebro:        { bg: 'from-sky-800 via-indigo-950 to-slate-950',    accent: '#38bdf8', emoji: '🧠', label: '¿TE LA SABES?', textDark: false, showDrinkButtons: true },
+    cerebro_grupo:  { bg: 'from-lime-800 via-emerald-950 to-slate-950',  accent: '#a3e635', emoji: '🧩', label: 'TODA LA MESA',  textDark: false, showDrinkButtons: false },
     generic:        { bg: 'from-indigo-900 via-purple-950 to-slate-950',  accent: '#6366f1', emoji: '🎲', label: 'MEGAMIX',       textDark: false, showDrinkButtons: false },
 };
 
@@ -220,9 +225,11 @@ export const CardDisplay = React.memo(({
     // privateFor, ver PartyGame.tsx / SpectatorView.tsx). Si no hay
     // currentPlayer (p. ej. mazo en modo local sin jugador activo claro), se
     // enmascara igualmente para no chafar la mecánica.
+    // Respuesta oculta (🔒): solo se enseña al pulsar "Ver respuesta".
+    const { question: questionText, answer: hiddenAnswer } = splitCardAnswer(content);
     const cleanText = kind === 'mimica'
         ? maskMimicaCard(content, currentPlayer?.name)
-        : sanitizeCardText(content);
+        : sanitizeCardText(questionText).replace(/^[🧠🧩]\s*/u, '');
     const timeLimitSeconds = extractTimeLimitSeconds(content);
     const baseConfig = KIND_CONFIG[kind];
     const rarityOverride = type !== 'common' ? RARITY_OVERRIDE[type] : {};
@@ -230,6 +237,7 @@ export const CardDisplay = React.memo(({
 
     const [isGenerating, setIsGenerating] = useState(false);
     const [isRevealed, setIsRevealed] = useState(false);
+    const [answerShown, setAnswerShown] = useState(false);
     const [canClickVirus, setCanClickVirus] = useState(false);
     const [resultState, setResultState] = useState<'none' | 'success' | 'fail'>('none');
     const { speaking, speak, cancel } = useTTS(cleanText);
@@ -244,6 +252,7 @@ export const CardDisplay = React.memo(({
 
     useEffect(() => {
         setIsRevealed(false);
+        setAnswerShown(false);
         setResultState('none');
         setCanClickVirus(false);
         setShowJudgePanel(false);
@@ -495,6 +504,33 @@ export const CardDisplay = React.memo(({
                                     style={{ maxHeight: '35vh', overflowY: 'auto' }}>
                                     {processDrinkingMultiplier(cleanText, round)}
                                 </p>
+
+                                {/* Respuesta oculta: primero piensa (y apuesta) la mesa, luego se ve. */}
+                                {hiddenAnswer && (
+                                    <div className="mt-4 flex justify-center">
+                                        {!answerShown ? (
+                                            <motion.button
+                                                whileTap={{ scale: 0.94 }}
+                                                onClick={(e) => { e.stopPropagation(); setAnswerShown(true); }}
+                                                className="rounded-2xl px-5 py-3 text-sm font-black uppercase tracking-wider text-white"
+                                                style={{ background: `${cfg.accent}30`, border: `1.5px solid ${cfg.accent}90`, boxShadow: `0 0 24px ${cfg.accent}40` }}
+                                            >
+                                                👀 Ver respuesta
+                                            </motion.button>
+                                        ) : (
+                                            <motion.div
+                                                initial={{ scale: 0.6, opacity: 0 }}
+                                                animate={{ scale: 1, opacity: 1 }}
+                                                transition={{ type: 'spring', stiffness: 380, damping: 18 }}
+                                                className="w-full rounded-2xl px-4 py-3 text-center"
+                                                style={{ background: `${cfg.accent}22`, border: `1.5px solid ${cfg.accent}` }}
+                                            >
+                                                <span className="block text-[10px] font-black uppercase tracking-[0.25em]" style={{ color: cfg.accent }}>Respuesta</span>
+                                                <span className="mt-1 block text-lg font-black leading-snug text-white">{hiddenAnswer}</span>
+                                            </motion.div>
+                                        )}
+                                    </div>
+                                )}
 
                                 {/* Mímica en un solo dispositivo (modo local sin móviles conectados):
                                     no hay otra forma de enseñarle la palabra solo al actor que un

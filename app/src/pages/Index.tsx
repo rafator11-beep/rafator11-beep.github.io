@@ -604,10 +604,10 @@ function GameAppInner() {
             >
               {activeTab === 'inicio' && (
                 <>
-                  <div className="app-shell pb-4">
-                    <div className="surface-panel p-4 md:p-5">
+                  <div className="app-shell !pb-4">
+                    <div className="surface-panel p-3.5 md:p-5">
                       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                        <div className="min-w-0 flex items-center gap-4">
+                        <div className="min-w-0 flex items-center gap-3">
                           <h1 className="text-xl font-black text-white md:text-2xl font-arcade uppercase tracking-tighter">Elige modo</h1>
                           <ConnectionDot />
                           <FeedbackDialog />
@@ -642,7 +642,7 @@ function GameAppInner() {
                         ) : (
                           <Button
                             variant="secondary"
-                            className="w-full md:w-auto"
+                            className="h-11 w-full md:w-auto"
                             onClick={() => setScreen('lobby')}
                           >
                             <Globe className="mr-2 h-4 w-4" />
@@ -651,19 +651,19 @@ function GameAppInner() {
                         )}
                       </div>
 
-                      <div className="mt-4 inline-flex w-full max-w-[380px] rounded-[20px] border border-white/10 bg-white/[0.04] p-1">
+                      <div className="mt-3 inline-flex w-full md:max-w-[380px] rounded-[18px] border border-white/10 bg-white/[0.04] p-1">
                         <button
                           onClick={() => setMainTab('fiesta')}
-                          className={`flex-1 rounded-[16px] px-4 py-2.5 text-sm font-semibold transition ${mainTab === 'fiesta'
-                            ? 'bg-white/10 text-white shadow-sm ring-1 ring-white/15'
+                          className={`flex-1 rounded-[14px] px-4 py-2.5 text-sm font-bold transition ${mainTab === 'fiesta'
+                            ? 'bg-[linear-gradient(135deg,rgba(255,47,168,0.28),rgba(168,85,247,0.22))] text-white shadow-[0_0_18px_-6px_rgba(255,47,168,0.7)] ring-1 ring-[rgba(255,47,168,0.45)]'
                             : 'text-muted-foreground hover:text-white'}`}
                         >
                           Fiesta
                         </button>
                         <button
                           onClick={() => setMainTab('juego')}
-                          className={`flex-1 rounded-[16px] px-4 py-2.5 text-sm font-semibold transition ${mainTab === 'juego'
-                            ? 'bg-white/10 text-white shadow-sm ring-1 ring-white/15'
+                          className={`flex-1 rounded-[14px] px-4 py-2.5 text-sm font-bold transition ${mainTab === 'juego'
+                            ? 'bg-[linear-gradient(135deg,rgba(34,211,238,0.24),rgba(168,85,247,0.2))] text-white shadow-[0_0_18px_-6px_rgba(34,211,238,0.7)] ring-1 ring-[rgba(34,211,238,0.45)]'
                             : 'text-muted-foreground hover:text-white'}`}
                         >
                           Competitivo

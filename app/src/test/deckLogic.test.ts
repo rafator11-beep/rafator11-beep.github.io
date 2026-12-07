@@ -1,8 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { MEGAMIX_CEREBRO_GENERAL, MEGAMIX_CEREBRO_INDIVIDUAL } from '@/data/megamixCerebro';
+import { MEGAMIX_2026_GENERAL, MEGAMIX_2026_INDIVIDUAL } from '@/data/megamix2026';
+import { splitCardAnswer } from '@/utils/cardAnswer';
 import { renderHook, waitFor } from '@testing-library/react';
 import {
   capDrinking,
   getStructuredMegamix,
+  hideInlineAnswer,
   isIndividualCard,
   normalizeCardText,
 } from '@/data/gameContent';
@@ -230,7 +234,8 @@ describe('cartas vistas en partidas anteriores', () => {
   });
 
   it('un pool pequeño saca todas sus cartas nuevas antes de repetir una vista', () => {
-    const pool = MEGAMIX_SPAIN_INDIVIDUAL;
+    // Tal como se reparten: las trivias llevan la respuesta oculta tras 🔒.
+    const pool = MEGAMIX_SPAIN_INDIVIDUAL.map(hideInlineAnswer);
     const seenHalf = new Set(pool.slice(0, 26).map(cardKey));
     const deck = getStructuredMegamix(400, 4, {
       individualKeys: [],
@@ -426,8 +431,37 @@ describe('Megamix experience', () => {
       ...Object.entries(MEGAMIX_EXTRA_INDIVIDUAL),
     ]) {
       expect(GENERAL_TYPE_WEIGHTS[key] ?? INDIVIDUAL_TYPE_WEIGHTS[key], key).toBeGreaterThan(0);
-      expect(deck.some((c) => cards.includes(c)), key).toBe(true);
+      // Las preguntas con respuesta entre paréntesis salen con ella oculta tras 🔒.
+      const asDealt = cards.map(hideInlineAnswer);
+      expect(deck.some((c) => asDealt.includes(c)), key).toBe(true);
     }
+  });
+
+  it('los juegos de cabeza y la actualidad 2026 caen en su lado y llevan respuesta oculta', () => {
+    for (const cards of Object.values(MEGAMIX_CEREBRO_INDIVIDUAL)) {
+      expect(cards.filter((c) => !isIndividualCard(c))).toEqual([]);
+      expect(cards.filter((c) => !splitCardAnswer(c).answer)).toEqual([]);
+    }
+    for (const cards of Object.values(MEGAMIX_CEREBRO_GENERAL)) {
+      expect(cards.filter(isIndividualCard)).toEqual([]);
+      expect(cards.filter((c) => !splitCardAnswer(c).answer)).toEqual([]);
+    }
+    for (const cards of Object.values(MEGAMIX_2026_GENERAL)) expect(cards.filter(isIndividualCard)).toEqual([]);
+    for (const cards of Object.values(MEGAMIX_2026_INDIVIDUAL)) expect(cards.filter((c) => !isIndividualCard(c))).toEqual([]);
+    for (const key of [...Object.keys(MEGAMIX_CEREBRO_GENERAL), ...Object.keys(MEGAMIX_2026_GENERAL)])
+      expect(GENERAL_TYPE_WEIGHTS[key], key).toBeGreaterThan(0);
+    for (const key of [...Object.keys(MEGAMIX_CEREBRO_INDIVIDUAL), ...Object.keys(MEGAMIX_2026_INDIVIDUAL)])
+      expect(INDIVIDUAL_TYPE_WEIGHTS[key], key).toBeGreaterThan(0);
+  });
+
+  it('las preguntas de trivia ya no enseñan la respuesta a la vista', () => {
+    expect(hideInlineAnswer('⚡ TRIVIA EXPRESS: ¿Cuántos países tiene la UE? (27) — Si fallas, bebe 2.')).toBe(
+      '⚡ TRIVIA EXPRESS: ¿Cuántos países tiene la UE? — Si fallas, bebe 2. 🔒 27'
+    );
+    expect(hideInlineAnswer('🇪🇸 EL CAPITÁN PREGUNTA: ¿en qué año…? Bebe 2. (1992)')).toBe(
+      '🇪🇸 EL CAPITÁN PREGUNTA: ¿en qué año…? Bebe 2. 🔒 1992'
+    );
+    expect(hideInlineAnswer('🙈 Yo nunca he dicho (en serio) que no.')).toBe('🙈 Yo nunca he dicho (en serio) que no.');
   });
 
   it('las cartas españolas están en el lado correcto (general / individual)', () => {

@@ -88,6 +88,7 @@ import {
   tickVirusesForRound,
   type VirusRoundReport as VirusRoundReportData,
 } from '@/utils/megamixViruses';
+import { stripCardAnswer } from '@/utils/cardAnswer';
 import { getTurnInfo } from '@/utils/megamixTurn';
 import { bombTopicFromCard, isBombCard } from '@/utils/megamixBomb';
 import {
@@ -1868,7 +1869,7 @@ export function PartyGame({
           {(isHost || !isMultiplayer) && (
             <SpectatorQRPanel
               roomId={spectatorRoomId}
-              currentCard={safeCurrentText}
+              currentCard={stripCardAnswer(safeCurrentText)}
               currentPlayer={currentPlayer?.name || ''}
               players={players.map((p) => p.name)}
               turn={turnInfo ?? undefined}

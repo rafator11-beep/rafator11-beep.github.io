@@ -1,52 +1,38 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Sparkles, Zap, Flame, Brain, Trophy, Star } from 'lucide-react';
+import { X, Sparkles, Zap, Flame, Brain, Trophy, Star, Eye } from 'lucide-react';
 
-const CURRENT_VERSION = '5.2';
+const CURRENT_VERSION = '5.3';
 const STORAGE_KEY = 'beep_version_seen';
 
 const updates = [
   {
+    icon: <Brain className="w-5 h-5 text-sky-400" />,
+    color: 'from-sky-950/60 to-slate-950/60 border-sky-500/30',
+    label: 'MEGAMIX · NUEVO',
+    title: 'Juegos de cabeza 🧠',
+    desc: '¿Más o menos?, ¿Qué fue antes?, ¿Eres mayor que…? para el de turno (y el resto apuesta), y ¿Quién es mayor?, ¿Verdad o bulo?, El que más se acerque y Ordenadlos para toda la mesa.',
+  },
+  {
+    icon: <Eye className="w-5 h-5 text-lime-400" />,
+    color: 'from-lime-950/60 to-slate-950/60 border-lime-500/30',
+    label: 'CARTAS',
+    title: 'Respuesta oculta 👀',
+    desc: 'Las preguntas ya no enseñan la solución: primero pensáis y apostáis, luego pulsáis "Ver respuesta". También en la trivia de siempre.',
+  },
+  {
     icon: <Flame className="w-5 h-5 text-rose-400" />,
     color: 'from-rose-950/60 to-slate-950/60 border-rose-500/30',
-    label: 'CONTENIDO',
-    title: '¡Casi 30.000 cartas! 🃏',
-    desc: 'Muchísimas cartas nuevas de Yo Nunca, retos, picante, votaciones... y del día a día de tener 30 años. En Megamix casi no se repite ni jugando cientos de partidas.',
+    label: 'ACTUALIDAD',
+    title: 'Cartas de 2026 📱',
+    desc: 'Yo nunca, votaciones y retos de lo que se vive ahora: IA, Wrapped, pádel, alquileres, memes… Y fuera las cartas repetidas que salían dos veces.',
   },
   {
-    icon: <Sparkles className="w-5 h-5 text-cyan-400" />,
-    color: 'from-cyan-950/60 to-slate-950/60 border-cyan-500/30',
-    label: 'TIPOS NUEVOS',
-    title: 'Cartas que no había 🎭',
-    desc: '¿Qué prefieres?, Paranoia (le susurras una pregunta al de al lado), Manos Arriba, El Ranking, Escena improvisada, Dos Verdades y una Mentira, 10 Segundos y El Móvil Manda.',
-  },
-  {
-    icon: <Brain className="w-5 h-5 text-violet-400" />,
-    color: 'from-violet-950/60 to-slate-950/60 border-violet-500/30',
-    label: 'MOTOR',
-    title: 'Todo conectado ⚙️',
-    desc: 'Las cartas se acuerdan de lo que respondisteis y lo sacan luego, montan piques entre vosotros, meten la norma activa y hasta la liga de duelos. Sin internet.',
-  },
-  {
-    icon: <Trophy className="w-5 h-5 text-amber-400" />,
-    color: 'from-amber-950/60 to-slate-950/60 border-amber-500/30',
-    label: 'MEGAMIX',
-    title: 'Bracket que no para 🏆',
-    desc: 'El torneo de duelos ahora encadena llaves: gana uno, empieza otra, y hay una clasificación de campeones. Menos "reparte tragos a quien quieras", más reacción al momento.',
-  },
-  {
-    icon: <Zap className="w-5 h-5 text-yellow-400" />,
-    color: 'from-yellow-950/60 to-slate-950/60 border-yellow-500/30',
-    label: 'ENTRAR',
-    title: 'Empezar es más fácil 🚀',
-    desc: 'Te pones un nombre, eliges monigote y a jugar. La cuenta es opcional (guarda tus monedas y tu ranking). Todo en cristiano, sin palabros raros.',
-  },
-  {
-    icon: <Star className="w-5 h-5 text-pink-400" />,
-    color: 'from-pink-950/60 to-slate-950/60 border-pink-500/30',
-    label: 'RESUMEN',
-    title: 'Clasificación al final 📊',
-    desc: 'El podio muestra a todos con sus XP, sus tragos 🍺 y sus llaves de duelo 🏆, más los títulos de la noche ("EL BORRACHÍN", "REY DE LOS DUELOS"...).',
+    icon: <Sparkles className="w-5 h-5 text-fuchsia-400" />,
+    color: 'from-fuchsia-950/60 to-slate-950/60 border-fuchsia-500/30',
+    label: 'DISEÑO',
+    title: 'Inicio renovado ✨',
+    desc: 'El Megamix en grande arriba y el resto de modos en una cuadrícula con su propio color. Menos scroll, más jugar.',
   },
 ];
 
@@ -92,10 +78,10 @@ export function WhatsNewModal() {
               </button>
               <div className="flex items-center gap-2 mb-1">
                 <Sparkles className="w-5 h-5 text-violet-400" />
-                <span className="text-[10px] font-black text-violet-400 uppercase tracking-[0.3em]">BEEP v{CURRENT_VERSION} · POST-VERANO 2026</span>
+                <span className="text-[10px] font-black text-violet-400 uppercase tracking-[0.3em]">BEEP v{CURRENT_VERSION} · INVIERNO 2026</span>
               </div>
               <h2 className="text-2xl font-black text-white tracking-tight">¿Qué hay de nuevo?</h2>
-              <p className="text-white/40 text-xs mt-0.5">Motor de salseo local, miles de cartas nuevas, bracket continuo</p>
+              <p className="text-white/40 text-xs mt-0.5">Juegos de cabeza en el Megamix, cartas de 2026 y un inicio más limpio</p>
             </div>
 
             {/* Updates list */}

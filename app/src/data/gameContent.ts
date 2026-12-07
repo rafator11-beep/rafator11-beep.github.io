@@ -6950,6 +6950,21 @@ export function capDrinking(card: string): string {
   return DRINK_CAPS.reduce((text, [re, to]) => text.replace(re, to), card);
 }
 
+// Las preguntas con la solución entre paréntesis ("¿…? (1992)") la enseñaban
+// a la vista. Se pasa detrás de 🔒 para que la carta muestre un botón
+// "Ver respuesta" (ver src/utils/cardAnswer.ts y CardDisplay).
+export function hideInlineAnswer(card: string): string {
+  if (!card || card.includes('🔒')) return card;
+  if (!/^⚡|TRIVIA EXPRESS|PREGUNTA:/i.test(card)) return card;
+  const afterQuestion = card.match(/\?\s*\(([^()]{1,90})\)/);
+  if (afterQuestion) {
+    return `${card.replace(afterQuestion[0], '?').replace(/\s{2,}/g, ' ').trim()} 🔒 ${afterQuestion[1].trim()}`;
+  }
+  const atEnd = card.match(/\s*\(([^()]{1,90})\)\s*$/);
+  if (atEnd) return `${card.slice(0, atEnd.index).trim()} 🔒 ${atEnd[1].trim()}`;
+  return card;
+}
+
 export function isIndividualCard(cardText: string): boolean {
   if (!cardText || typeof cardText !== 'string') return false;
   const t = cardText.trim();
@@ -6971,7 +6986,8 @@ export function isIndividualCard(cardText: string): boolean {
     t.startsWith('⚔️') ||
     t.startsWith('📱') ||
     t.startsWith('🤥') ||
-    t.startsWith('⏳')
+    t.startsWith('⏳') ||
+    t.startsWith('🧠')
   )
     return true;
   // Patrones de texto individuales
@@ -7011,6 +7027,8 @@ export function getStructuredMegamix(
      * segundos que salen todas de la misma lista de objetos (COSAS).
      */
     withoutFiller?: boolean;
+    /** Solo para medir: avisa del tipo elegido en cada carta (no cambia el mazo). */
+    onPick?: (side: 'general' | 'individual', key: string) => void;
   }
 ): string[] {
   const noFiller = !!options?.withoutFiller;
@@ -7819,8 +7837,34 @@ export function getStructuredMegamix(
   // tipo antes de que hayan salido otros VARIETY_WINDOW distintos.
   type TypedPool = { key: string; cards: string[]; ptr: number; weight?: number };
   const exclude = options?.exclude;
+  // Antirrepetidas entre TODOS los tipos: la misma carta estaba en varios
+  // archivos con otro emoji, otra etiqueta ("Reto:"/"🎯 Reto:") u otro número
+  // de tragos ("bebe 2" / "bebe 3"), y en una partida larga salía dos veces.
+  const usedKeys = new Set<string>();
+  const sameCardKey = (c: string) =>
+    c
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/🔒.*$/u, '')
+      .replace(/(🍺|🍻|🥃|🥂|👉).*$/u, '')
+      .replace(/^[^a-z0-9{¿]*/, '')
+      .replace(/^(reto|verdad o bebe|yo nunca|trivia express|cultura chupistica)\s*[:.…—-]*\s*/, '')
+      .replace(/si no respondes.*$/, '')
+      .replace(/[^a-z0-9]/g, '');
   const makeTypedPool = (key: string, cards: string[]): TypedPool => {
-    const cleaned = cleanDeckPool(cards.map((c) => capDrinking(normalizeCardText(c))));
+    const unique = cleanDeckPool(
+      cards.map((c) => hideInlineAnswer(capDrinking(normalizeCardText(c))))
+    );
+    const notRepeated = unique.filter((c) => {
+      const k = sameCardKey(c);
+      if (k.length < 12) return true; // demasiado corta para comparar con seguridad
+      if (usedKeys.has(k)) return false;
+      usedKeys.add(k);
+      return true;
+    });
+    // Si el tipo se quedara vacío, mejor repetir que perder el tipo.
+    const cleaned = notRepeated.length > 0 ? notRepeated : unique;
     const kept = exclude ? cleaned.filter((c) => !exclude(c)) : cleaned;
     // Si el filtro vaciara el tipo entero, mejor repetir cartas que perder el tipo.
     const pool = kept.length > 0 ? kept : cleaned;
@@ -7833,31 +7877,40 @@ export function getStructuredMegamix(
     return { key, cards: [...shuffleArray(fresh), ...shuffleArray(stale)], ptr: 0 };
   };
 
-  const generalTypes: TypedPool[] = [
-    makeTypedPool('yoNunca', yoNuncaCards), // 🙈
-    makeTypedPool('picante', picanteCards), // 🌶️
-    makeTypedPool('humorNegro', humorNegroCards), // 💀
-    makeTypedPool('enLaCama', enLaCamaCards), // 🛌
-    makeTypedPool('masProbable', masProbableCards), // 🗳️
-    makeTypedPool('grupal', grupalCards), // 🙌
-    makeTypedPool('cadena', cadenaCards), // 🔗
-    makeTypedPool('pacovers', pacoversCards), // 🇪🇸
-    makeTypedPool('espana', espanaCards), // 🇪🇸
-    makeTypedPool('mimica', mimicaCards), // 🎭
-  ].filter(
-    (t) => t.cards.length > 0 && (!options?.generalKeys || options.generalKeys.includes(t.key))
+  // Solo se crean los tipos que usa el modo: crear también los excluidos
+  // hacía que el antirrepetidas les guardara cartas que luego no salían.
+  const buildTypes = (entries: [string, string[]][], allowed?: string[]): TypedPool[] =>
+    entries
+      .filter(([key]) => !allowed || allowed.includes(key))
+      .map(([key, cards]) => makeTypedPool(key, cards))
+      .filter((t) => t.cards.length > 0);
+
+  const generalTypes: TypedPool[] = buildTypes(
+    [
+      ['yoNunca', yoNuncaCards], // 🙈
+      ['picante', picanteCards], // 🌶️
+      ['humorNegro', humorNegroCards], // 💀
+      ['enLaCama', enLaCamaCards], // 🛌
+      ['masProbable', masProbableCards], // 🗳️
+      ['grupal', grupalCards], // 🙌
+      ['cadena', cadenaCards], // 🔗
+      ['pacovers', pacoversCards], // 🇪🇸
+      ['espana', espanaCards], // 🇪🇸
+      ['mimica', mimicaCards], // 🎭
+    ],
+    options?.generalKeys
   );
 
-  const individualTypes: TypedPool[] = [
-    makeTypedPool('retos', retosCards), // 🎯
-    makeTypedPool('verdadOBebe', verdadOBebeCards), // 🎤
-    makeTypedPool('triviaExpress', triviaExpressCards), // ⚡
-    makeTypedPool('categorias', categoriasCards), // 🔤
-    makeTypedPool('duelos', duelosCards), // ⚔️
-    makeTypedPool('clasico', clasicoCards), // Reto: / Cultura Chupística
-  ].filter(
-    (t) =>
-      t.cards.length > 0 && (!options?.individualKeys || options.individualKeys.includes(t.key))
+  const individualTypes: TypedPool[] = buildTypes(
+    [
+      ['retos', retosCards], // 🎯
+      ['verdadOBebe', verdadOBebeCards], // 🎤
+      ['triviaExpress', triviaExpressCards], // ⚡
+      ['categorias', categoriasCards], // 🔤
+      ['duelos', duelosCards], // ⚔️
+      ['clasico', clasicoCards], // Reto: / Cultura Chupística
+    ],
+    options?.individualKeys
   );
   for (const [key, cards] of Object.entries(options?.extraGeneral ?? {})) {
     const pool = makeTypedPool(key, cards);
@@ -7942,6 +7995,7 @@ export function getStructuredMegamix(
     const type = pickWeightedType(generalTypes, GENERAL_TYPE_WEIGHTS, lastGeneralKeys);
     const card = type.cards[type.ptr % type.cards.length];
     type.ptr++;
+    options?.onPick?.('general', type.key);
     lastGeneralKeys.push(type.key);
     if (lastGeneralKeys.length > VARIETY_WINDOW) lastGeneralKeys.shift();
     return card;
@@ -7951,6 +8005,7 @@ export function getStructuredMegamix(
     const type = pickWeightedType(individualTypes, INDIVIDUAL_TYPE_WEIGHTS, lastIndividualKeys);
     const card = type.cards[type.ptr % type.cards.length];
     type.ptr++;
+    options?.onPick?.('individual', type.key);
     lastIndividualKeys.push(type.key);
     if (lastIndividualKeys.length > VARIETY_WINDOW) lastIndividualKeys.shift();
     return card;

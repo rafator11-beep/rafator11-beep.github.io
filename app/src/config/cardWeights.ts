@@ -10,7 +10,7 @@ export const GENERAL_TYPE_WEIGHTS: Record<string, number> = {
   picante: 1.35,
   // El pool antiguo de humor negro es casi todo "Yo nunca" con 💀: pesa menos
   // ahora que hay uno nuevo con votaciones (megamixHumorNegro).
-  humorNegro: 0.6,
+  humorNegro: 0.8,
   enLaCama: 1.2,
   masProbable: 1.25,
   grupal: 1.45,
@@ -30,6 +30,16 @@ export const GENERAL_TYPE_WEIGHTS: Record<string, number> = {
   megamixQuizEspana: 0.7,
   megamixPicante: 1.2,
   megamixVidaEspana: 1.4,
+  // Invierno 2026 · juegos de cabeza (src/data/megamixCerebro.ts): toda la
+  // mesa contesta a la vez, con la respuesta oculta tras "Ver respuesta".
+  cerebroQuienEsMayor: 1.3,
+  cerebroVerdadOBulo: 1.4,
+  cerebroMasCerca: 1.3,
+  cerebroOrdenad: 1.1,
+  // Invierno 2026 · actualidad (src/data/megamix2026.ts).
+  megamix2026YoNunca: 1.4,
+  megamix2026Votaciones: 1.3,
+  megamix2026HumorNegro: 1.6,
   // customPartyRetos ("Si has..., bebe"): pocas cartas, peso bajo para no repetirlas.
   customRetos: 0.05,
 };
@@ -51,10 +61,17 @@ export const INDIVIDUAL_TYPE_WEIGHTS: Record<string, number> = {
   megamixDuelos: 1.0,
   megamixRetosDia: 1.2,
   megamixVerdadesPicantes: 0.8,
-  megamixHumorNegroTurno: 1.0,
+  megamixHumorNegroTurno: 1.2,
   // Pool extra que useGameContent inyecta (antes iba suelto al final del mazo
   // y solo aparecía gracias al shuffle global). Peso ≈ su cuota original.
   torneoRetos: 0.25,
+  // Invierno 2026 · juegos de cabeza: contesta el de turno y el resto apuesta.
+  cerebroMasOMenos: 1.4,
+  cerebroQueFueAntes: 1.3,
+  cerebroEresMayor: 1.2,
+  // Invierno 2026 · retos de actualidad.
+  megamix2026Retos: 1.3,
+  megamix2026HumorNegroTurno: 1.2,
 };
 
 // Ventana de variedad: un tipo no vuelve a salir hasta que hayan salido otros
@@ -126,7 +143,17 @@ export const TYPE_INTENSITY: Record<string, Intensity> = {
   megamixHumorNegro: 'media',
   megamixPicante: 'fuerte',
   megamixVidaEspana: 'suave',
+  cerebroQuienEsMayor: 'media',
+  cerebroVerdadOBulo: 'media',
+  cerebroMasCerca: 'media',
+  cerebroOrdenad: 'media',
+  megamix2026YoNunca: 'suave',
   // individuales
+  megamix2026HumorNegro: 'media',
+  megamix2026HumorNegroTurno: 'media',
+  cerebroMasOMenos: 'media',
+  cerebroQueFueAntes: 'media',
+  cerebroEresMayor: 'media',
   triviaExpress: 'suave',
   categorias: 'suave',
   clasico: 'suave',

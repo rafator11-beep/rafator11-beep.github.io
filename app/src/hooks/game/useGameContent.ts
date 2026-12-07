@@ -138,6 +138,8 @@ import {
   moreTorneoRetos,
 } from '@/data/extraContentIndex';
 import { MEGAMIX_EXTRA_GENERAL, MEGAMIX_EXTRA_INDIVIDUAL } from '@/data/megamixCore';
+import { MEGAMIX_CEREBRO_GENERAL, MEGAMIX_CEREBRO_INDIVIDUAL } from '@/data/megamixCerebro';
+import { MEGAMIX_2026_GENERAL, MEGAMIX_2026_INDIVIDUAL } from '@/data/megamix2026';
 import {
   getMegamixPhase,
   getMegamixMystery,
@@ -362,8 +364,18 @@ export const useGameContent = (
         // con módulo, así que no hay riesgo de bucle infinito ni de
         // quedarnos sin cartas: ver getStructuredMegamix ~línea 6105+).
         modeContent = getStructuredMegamix(2500, playersCount, {
-          extraGeneral: { customRetos: customRetoTexts, ...MEGAMIX_EXTRA_GENERAL },
-          extraIndividual: { torneoRetos: moreTorneoRetos, ...MEGAMIX_EXTRA_INDIVIDUAL },
+          extraGeneral: {
+            customRetos: customRetoTexts,
+            ...MEGAMIX_EXTRA_GENERAL,
+            ...MEGAMIX_CEREBRO_GENERAL,
+            ...MEGAMIX_2026_GENERAL,
+          },
+          extraIndividual: {
+            torneoRetos: moreTorneoRetos,
+            ...MEGAMIX_EXTRA_INDIVIDUAL,
+            ...MEGAMIX_CEREBRO_INDIVIDUAL,
+            ...MEGAMIX_2026_INDIVIDUAL,
+          },
           exclude: isDownvoted(mode),
           seen: loadSeenCards(mode),
           withoutFiller: true,
